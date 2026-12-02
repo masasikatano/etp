@@ -45,7 +45,7 @@
 <body>
   <header>
     <h1>Potent Scan</h1>
-    <p class="lede">前日比 ≧ +2.0%・出来高 ≧ 10,000口・RVol ≧ 2.0（RVol 算出不可の銘柄は他2条件で掲載）に合致し、当日（基準日が最新）の価格がある銘柄のみ表示します。</p>
+    <p class="lede">前日比 ≧ +2.0%・売買代金 ≧ 1,000万円・RVol ≧ 2.0（RVol 算出不可の銘柄は他2条件で掲載）に合致し、当日（基準日が最新）の価格がある銘柄のみ表示します。</p>
     <div class="meta" id="meta">読み込み中…（表示は JST）</div>
     <div class="banner" id="banner" hidden></div>
     <nav><a href="index.html">← 一覧テーブルに戻る</a></nav>
@@ -53,8 +53,9 @@
   <main id="main"></main>
   <script src="common.js?v=20261025b"></script>
   <script>
-    // Potent Scan 条件（2026-11-15 確定・案E）。すべて「以上」。
-    const SCAN = { minChangePct: 2.0, minVolume: 10000, minRvol: 2.0 };
+    // Potent Scan 条件（2026-11-15 確定・案E、2026-12-02 出来高条件を売買代金条件へ変更）。すべて「以上」。
+    // 売買代金 = 終値 × 出来高（円）。
+    const SCAN = { minChangePct: 2.0, minTurnover: 10000000, minRvol: 2.0 };
     let DATA = null;
 
     // スキャン対象は price.as_of が payload の reference_date と一致する銘柄に限る。
@@ -65,7 +66,7 @@
       if (!p) return false;
       if (p.as_of !== DATA.reference_date) return false;
       if (!(p.change_pct != null && p.change_pct >= SCAN.minChangePct)) return false;
-      if (!(p.volume != null && p.volume >= SCAN.minVolume)) return false;
+      if (!(p.close != null && p.volume != null && p.close * p.volume >= SCAN.minTurnover)) return false;
       if (p.rvol != null) return p.rvol >= SCAN.minRvol;
       return true;
     }
